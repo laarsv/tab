@@ -90,7 +90,8 @@ def pruefe_steuer(conn: sqlite3.Connection, gewerbe_id: int, datum: str, steuerh
     Kleinunternehmer-Jahr: kein Steuersatz; Hinweis `ku19` oder `vers4nr11` (`regel` wird zu `ku19`).
     Regelbesteuerung: Sätze 0/7/19 %; `ku19` wird zu `regel` (kein Hinweistext). Gibt es 0-%-Positionen, braucht
     die Rechnung einen Grund dafür (`vers4nr11`), sonst SteuerFehler."""
-    saetze = [(p["ust_bp"] if isinstance(p, dict) else getattr(p, "ust_bp", 0)) or 0 for p in positionen]
+    # Abos von vor v34 haben kein ust_bp im Positionen-JSON — fehlt der Satz, gilt 0.
+    saetze = [(p.get("ust_bp") if isinstance(p, dict) else getattr(p, "ust_bp", 0)) or 0 for p in positionen]
     if any(s not in (0, 700, 1900) for s in saetze):
         raise SteuerFehler("Steuersatz muss 19 %, 7 % oder 0 % sein.")
     if best.art_zum_datum(conn, gewerbe_id, datum) == best.KU:
