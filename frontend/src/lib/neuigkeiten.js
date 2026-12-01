@@ -6,6 +6,13 @@ import { api } from '../api/client.js';
 
 export const NEUIGKEITEN = [
   {
+    id: 56,
+    datum: '2026-12-01',
+    titel: 'Neuer Look und Übersicht als Dashboard',
+    text: 'Tab hat einen neuen Look aus hellem Glas. Die Übersicht nutzt jetzt die ganze Breite: mit Einnahmen und Ausgaben je Monat, deinen größten Ausgaben und, als Kleinunternehmer, einem Balken bis zur Grenze fürs Folgejahr. Fahre über einen Monat oder tippe ihn an, um die Werte zu sehen. Auf schmalen Bildschirmen wechselst du zwischen den Halbjahren.',
+    link: { to: '/uebersicht', label: 'Zur Übersicht' },
+  },
+  {
     id: 55,
     datum: '2026-12-01',
     titel: 'Alle deine Jahre zur Auswahl',

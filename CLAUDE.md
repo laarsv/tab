@@ -310,7 +310,12 @@ der Mapping-Version des Jahres aufgelöst.
   Jahres-Check). Neue Seiten/Listen nur noch mit diesen Bausteinen bauen. **Dialoge:** `Modal`
   (Titel 26/900, `subtitle`, Kreuz) + `components/DialogParts.jsx` (`SchalterZeile` statt Häkchen,
   `DialogFuss`, `Gruppe`, `PositionenEditor`) — keine nativen Checkboxen und keine Rahmen-Kästen mehr.
-- **Übersicht (`/uebersicht`, `pages/Uebersicht.jsx`, `routes/uebersicht.py`, Startseite):** Aufbau nach Haben
+- **Glas (seit 2026-12-01, Regeln in DESIGN.md §7):** `Layout` legt auf jede Menüseite den festen Verlauf (`.glas-hintergrund`);
+  die Übersicht hat Glas-Karten in voller Breite, alle anderen Seiten automatisch ein Glas-Blatt (max. 1200 px). **Nie eine
+  Stapel-Ebene um den Seiteninhalt legen**, sonst rutschen Fenster unter die Seitenleiste. Kontrast bei Änderungen nachrechnen.
+- **Übersicht (`/uebersicht`, `pages/Uebersicht.jsx`, `routes/uebersicht.py`, Startseite):** `monate` (`components/
+  MonatsVerlauf.jsx`) und `groesste_ausgaben` (Top 8 + Rest) kommen aus `services/kennzahlen.py`, **gleiche Regeln wie
+  `summen`** (betrieblicher Teil) — zusammen immer dieselbe Jahressumme, alle drei gemeinsam ändern. § 19-Karte nur für KU-Jahre. Aufbau nach Haben
   (Kennzahlen + Aufgabenliste „Zu erledigen“ + offene/letzte Zeilen), **rechnet nichts selbst** — `GET
   /api/uebersicht?gewerbe_id=&jahr=` sammelt aus vorhandenen Diensten: Kennzahlen (`services/kennzahlen.py`,
   gemeinsam mit `/api/kennzahlen` und Vorjahr), Forderungen (versendete Rechnungen mit offenem Rest über
@@ -323,7 +328,7 @@ der Mapping-Version des Jahres aufgelöst.
   liegt in localStorage, `checkOffen` aus dem Layout-Context) und wird als letzte Zeile angehängt. Neue
   Aufgabenart = Block in `_aufgaben()` + Icon in `ICON` (Uebersicht.jsx). `KuGuard` (Warnband bei Überschreiten der
   KU-Grenzen) lebt in `components/KuGuard.jsx` und läuft auf Buchungen und Übersicht. Login, OAuth-Callback und
-  Wortmarke führen hierher (`*` → `/uebersicht`). Nicht gebaut: Monatsverlauf/Diagramm, Kontostand, Einnahmen-
+  Wortmarke führen hierher (`*` → `/uebersicht`). Nicht gebaut: Kontostand, Einnahmen-
   Vergleich über mehrere Gewerbe, frei wählbare Kacheln.
 - **Aus vrwb_flow übernommen (2026-11-14, Details DESIGN.md §4):** Überfälliges ist **Bernstein** (`kind`/`ton` `late`), Rot nur
   für Fehler und harte Endzustände; Fristen stehen **in Worten** (`<Frist>` aus `PageParts.jsx`, `lib/fristWorte.js`; Mahnwesen

@@ -125,7 +125,7 @@ das Web übertragen. **Ohne Welle** (die ist recap-Sprache, Lars 2026-10-27).
 - **Handy/Tablet (unter `lg`):** Royal-Leiste oben (Wortmarke, Eingang-Knopf mit Zähler, Menü),
   **Schublade** = dieselbe Seitenleiste von links, **Tab-Leiste unten** (64 px: Buchungen,
   Rechnungen, Check, Mehr). Touch-Ziele 44 px; Zeilenaktionen rutschen unter den Text.
-- **Arbeitsfläche weiß**, Inhalt max. `max-w-5xl`. Seitentitel `.page-title` (34/900, −0,035 em),
+- **Arbeitsfläche Glas auf Verlauf** (seit 2026-12-01, siehe §7; vorher weiß, `max-w-5xl`). Seitentitel `.page-title` (34/900, −0,035 em),
   darunter eine leise Zeile. **Zeilen statt Karten** (`components/PageParts.jsx`): Icon im Kreis
   (Einnahme Royal-Tint, Ausgabe Ink-Tint, überfällig rot), Titel 15/700, Zustandszeile 13 in
   `ink/60`, Betrag rechts (Einnahme Royal), Icon-Knöpfe als Aktionen. Abschnittskopf = Eyebrow +
@@ -150,3 +150,28 @@ das Web übertragen. **Ohne Welle** (die ist recap-Sprache, Lars 2026-10-27).
   **`PositionenEditor`** (Rechnung + Abo: je Position eine `surface`-Fläche statt Rahmen).
   Info-Kästen sind `Hinweis`. Gewerbe, AfA, Rechnung, Senden, Abo, Mail, Kontakte (Zeilen mit
   Icon-Knöpfen) und Neuigkeiten folgen dem; keine Chips, keine Kartenrahmen im Dialog.
+
+## 7. Glas (seit 2026-12-01)
+
+Lars, 2026-12-01: „So apple glass like“, Entwurf A „Helles Glas“, danach einheitlich auf allen Menüseiten. Gilt für alles im
+`Layout`; Anmeldung, Steuerberatungs-Ansicht (`BeraterLayout`) und Fenster (`Modal`) bleiben deckend weiß.
+
+- **Hintergrund** (`.glas-hintergrund`, im `Layout`): fester Verlauf aus Royal und Royal Soft auf `canvas`, scrollt nicht mit.
+- **Übersicht = Karten** (`.glas-karte`), bis 1720 px breit. Das ist die einzige Seite mit Karten; überall sonst gilt weiter
+  „Zeilen statt Karten“ (§6).
+- **Alle anderen Seiten = ein Blatt** (`.glas-blatt`) um den ganzen Inhalt, höchstens 1200 px breit, damit Zeilen nicht
+  auseinandergezogen werden. Neue Seiten bekommen es automatisch.
+- **Lesbarkeit geht vor Durchsicht:** gedämpfter Text ist innerhalb von `.glas-buehne` dunkler (`ink/60` und `ink/70` → 78 %,
+  `ink/45` → 62 %). Nachgerechnet, wo sich alle Farbflächen überlagern: Text mindestens 4,5:1, große Jahreszahl und graue
+  Säulen mindestens 3:1. Wer Verlauf oder Deckkraft (74 %) ändert, rechnet neu.
+- **Keine Stapel-Ebene um den Seiteninhalt** (`isolate`, `z-index`, `filter`, `backdrop-filter`, `transform`): `Modal` liegt mit
+  `position: fixed` in der Seite und würde sonst am Blatt hängen oder unter die Seitenleiste rutschen. Deshalb sitzt das Glas
+  des Blatts auf `::before`. In einer `.glas-karte` nie ein `Modal` oder Auswahlmenü öffnen.
+- **Rückfall:** ohne `backdrop-filter`, bei reduzierter Transparenz oder erhöhtem Kontrast sind die Flächen deckend weiß; in den
+  beiden letzten Fällen fällt auch der Verlauf weg.
+- **Aufbau der Übersicht:** ab 1400 px zwei unabhängige Spalten (links Vorschläge, Ergebnis mit Verlauf, § 19 und Forderungen,
+  Buchungen; rechts Aufgaben und größte Ausgaben). Karten behalten ihre Höhe, nichts wird leer aufgezogen. Darunter `contents` +
+  `order`. Der Vorschlag steht ab 1700 px zweispaltig.
+- **Diagramme:** Einnahmen Royal, Ausgaben Grau `#7b8296` (bewusst neutral, Royal bleibt der einzige Akzent), immer mit Legende und
+  einer Tabelle für Screenreader. Schmaler als 520 px: ein Halbjahr mit Umschalter, Werte unter dem Diagramm (nie zwölf
+  gequetschte Monate).

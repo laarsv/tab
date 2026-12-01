@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { api, apiError } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
@@ -29,6 +29,7 @@ const TABS = [
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [drawer, setDrawer] = useState(false);
   const [eingang, setEingang] = useState({ offen: 0, ueberfaellig: 0 }); // Beleg-Eingang (Seitenleiste)
   const [eingangTick, setEingangTick] = useState(0); // zählt hoch, wenn der Eingang von außen wächst
@@ -270,8 +271,11 @@ export default function Layout() {
     onNavigate: () => setDrawer(false),
   };
 
+  const karten = pathname === '/uebersicht'; // eigene Glas-Karten in voller Breite, alle anderen Seiten ein Blatt (DESIGN.md §7)
+
   return (
     <div className="min-h-full lg:pl-[262px]">
+      <div aria-hidden="true" className="glas-hintergrund lg:left-[262px]" />
       <input
         ref={uploadRef}
         type="file"
@@ -358,10 +362,10 @@ export default function Layout() {
       )}
       {newsModal && <NeuigkeitenModal onClose={closeNews} />}
 
-      <main className="px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pb-12 lg:pt-9">
-        <div className="mx-auto max-w-5xl">
-          {loading ? <PageSpinner /> : <Outlet context={ctx} />}
-          <p className="mt-12 text-xs text-ink/60">
+      <main className="glas-buehne px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pb-12 lg:pt-9">
+        <div className={`mx-auto ${karten ? 'max-w-[1720px]' : 'max-w-[1200px]'}`}>
+          <div className={karten ? '' : 'glas-blatt'}>{loading ? <PageSpinner /> : <Outlet context={ctx} />}</div>
+          <p className="mt-8 text-xs text-ink/70">
             Tab ist die bessere Excel-Liste für die EÜR (§19 UStG) und keine Steuerberatung — im Zweifel prüfen
             lassen. ·{' '}
             <Link to="/datenschutz" className="underline hover:text-royal">

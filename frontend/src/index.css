@@ -42,6 +42,49 @@
   /* Flach auf der weißen Arbeitsfläche (Recap-Stil: keine Schatten); schwebende Flächen
      (Modal, Menüs) bringen ihren Schatten selbst mit. */
   .card        { @apply rounded-2xl border border-ink/10 bg-paper; }
+  /* Glas (DESIGN.md §7): fester Verlauf hinter allen Menüseiten, darauf Karten (Übersicht) oder ein Blatt (alle anderen).
+     Gedämpfter Text ist hier dunkler als auf Weiß, damit er auch auf dem Verlauf 4,5:1 hat (am Handy überlagern sich
+     alle Farbflächen) — beim Ändern von Verlauf oder Deckkraft nachrechnen.
+     Keine eigenen Stapel-Ebenen um den Seiteninhalt (isolate, z-index, filter, backdrop-filter): Fenster liegen mit
+     position: fixed IN der Seite und würden sonst am Blatt hängen oder unter die Seitenleiste rutschen. */
+  .glas-hintergrund {
+    @apply pointer-events-none fixed inset-0 bg-canvas;
+    z-index: -2;
+    background-image:
+      radial-gradient(760px 520px at 12% 0%, rgb(41 71 201 / 0.2), transparent 70%),
+      radial-gradient(820px 620px at 90% 260px, rgb(174 185 238 / 0.75), transparent 70%),
+      radial-gradient(760px 560px at 45% 100%, rgb(41 71 201 / 0.15), transparent 70%);
+  }
+  /* Am Handy fast bis zum Rand, damit der Inhalt so breit bleibt wie ohne Blatt. */
+  .glas-blatt { @apply relative -mx-3 px-3 py-4 sm:mx-0 sm:p-6 lg:p-8; }
+  .glas-blatt::before {
+    content: '';
+    @apply pointer-events-none absolute inset-0 rounded-2xl border border-paper/80;
+    z-index: -1;
+    background: rgb(255 255 255 / 0.74);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 1px 2px rgb(22 26 36 / 0.04), 0 18px 40px -22px rgb(22 26 36 / 0.28);
+  }
+  .glas-karte {
+    @apply min-w-0 rounded-2xl border border-paper/80 p-4 sm:p-5;
+    background: rgb(255 255 255 / 0.74);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 1px 2px rgb(22 26 36 / 0.04), 0 18px 40px -22px rgb(22 26 36 / 0.28);
+  }
+  .glas-buehne .text-ink\/60,
+  .glas-buehne .text-ink\/70 { color: rgb(22 26 36 / 0.78); }
+  .glas-buehne .text-ink\/45 { color: rgb(22 26 36 / 0.62); }
+  .glas-buehne .fill-ink\/70 { fill: rgb(22 26 36 / 0.78); }
+  .glas-karte > .glas-liste > :last-child { border-bottom: 0; padding-bottom: 0; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glas-karte, .glas-blatt::before { background: theme('colors.paper'); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .glas-hintergrund { background-image: none; }
+    .glas-karte, .glas-blatt::before { background: theme('colors.paper'); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
   /* Seitentitel wie recap: 900, enge Laufweite (CI −0,035 em). */
   .page-title  { @apply text-3xl sm:text-[34px] font-black leading-[1.05] tracking-[-0.035em]; }
   /* Tipp-Felder: mobil text-base (iOS-Zoom-Schutz) + py-2.5 (44px), ab sm: dicht. */

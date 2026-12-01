@@ -22,7 +22,7 @@ const ART_TEXT = {
 // Nach einer Entscheidung rückt der nächste Vorschlag an dieselbe Stelle: ein Doppelklick darf ihn nicht mit entscheiden.
 const KLICK_PAUSE_MS = 600;
 
-export default function Vorschlaege({ tick, onEntschieden }) {
+export default function Vorschlaege({ tick, onEntschieden, className = '' }) {
   const [liste, setListe] = useState([]);
   // Der offene Vorschlag hängt an seiner id: kommt ein neuer dazu, springt die Anzeige nicht unter dem Klick weg.
   const [sicht, setSicht] = useState({ id: null, pos: 0 });
@@ -67,8 +67,8 @@ export default function Vorschlaege({ tick, onEntschieden }) {
   const blaettere = (pos) => setSicht({ id: liste[pos].id, pos });
 
   return (
-    <section aria-label="Vorschläge von Claude">
-      <SectionHead label="Vorschläge von Claude" count={mehrere ? null : 1}>
+    <section aria-label="Vorschläge von Claude" className={className}>
+      <SectionHead label="Vorschläge von Claude" count={mehrere ? null : 1} className="!mt-0 flex-wrap">
         {mehrere && (
           <>
             <IconButton
@@ -97,12 +97,14 @@ export default function Vorschlaege({ tick, onEntschieden }) {
 function Vorschlag({ v, busy, onEntscheide }) {
   const r = v.rechnung;
   return (
-    <article className="py-2.5">
+    // Ab 1700 px links Empfänger, Angaben und Begründung, rechts der Inhalt mit den Knöpfen; darunter untereinander.
+    <article className="py-2.5 min-[1700px]:grid min-[1700px]:grid-cols-2 min-[1700px]:gap-x-8">
+      <div>
       <div className="flex items-start gap-x-3.5">
         <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${KREIS.file}`}>
           <IconSparkles className="h-[18px] w-[18px]" />
         </span>
-        <div className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <div className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-4 gap-y-1 min-[1700px]:flex-col min-[1700px]:items-start">
           <div className="min-w-0">
             <div className="flex flex-wrap gap-x-1.5 text-[13px] leading-snug text-ink/60">
               <span>{ART_TEXT[v.art]}</span>
@@ -125,16 +127,20 @@ function Vorschlag({ v, busy, onEntscheide }) {
         </div>
       </div>
 
-      <div className="mt-3 sm:pl-[54px]">
+      <div className="mt-3 space-y-3 sm:pl-[54px]">
+        {r && <Angaben r={r} />}
+        {v.begruendung && <p className="break-words text-[13px] leading-snug text-ink/70">„{v.begruendung}“</p>}
+        <p className="text-[13px] leading-snug text-ink/60">
+          {v.quelle.replace(/ \((mcp|oauth):\d+\)$/, '')} schlägt vor · noch nichts geändert
+        </p>
+      </div>
+      </div>
+
+      <div className="mt-3 flex flex-col sm:pl-[54px] min-[1700px]:mt-0 min-[1700px]:pl-0">
         {r ? <Rechnung r={r} /> : <Aenderungen anzeige={v.anzeige} />}
 
-        {v.begruendung && <p className="mt-3 break-words text-[13px] leading-snug text-ink/70">„{v.begruendung}“</p>}
-
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[13px] leading-snug text-ink/60">
-            {v.quelle.replace(/ \((mcp|oauth):\d+\)$/, '')} schlägt vor · noch nichts geändert
-          </p>
-          <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
+        <div className="mt-3 flex sm:justify-end">
+          <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
             <button type="button" className="btn-outline" disabled={busy} onClick={() => onEntscheide(false)}>
               Verwerfen
             </button>
@@ -148,7 +154,7 @@ function Vorschlag({ v, busy, onEntscheide }) {
   );
 }
 
-function Rechnung({ r }) {
+function Angaben({ r }) {
   const tage = r.zahlungsziel_tage;
   const angaben = [
     ['Rechnungsdatum', formatDateDE(r.datum)],
@@ -160,7 +166,6 @@ function Rechnung({ r }) {
   ].filter(([, wert]) => wert);
 
   return (
-    <>
       <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         {angaben.map(([label, wert]) => (
           <div key={label} className="min-w-0">
@@ -169,14 +174,19 @@ function Rechnung({ r }) {
           </div>
         ))}
       </dl>
+  );
+}
 
+function Rechnung({ r }) {
+  return (
+    <>
       {r.steuer_fehler && (
-        <Hinweis ton="warn" titel="So lässt sich der Entwurf nicht anlegen" className="mt-3">
+        <Hinweis ton="warn" titel="So lässt sich der Entwurf nicht anlegen" className="mb-3">
           {r.steuer_fehler}
         </Hinweis>
       )}
 
-      <div className="mt-3 rounded-xl bg-surface px-4 py-1 text-sm">
+      <div className="rounded-xl bg-surface px-4 py-1 text-sm">
         {r.positionen.map((p, i) => (
           <div key={i} className="flex items-start justify-between gap-4 border-b border-ink/[0.08] py-2.5">
             <div className="min-w-0">

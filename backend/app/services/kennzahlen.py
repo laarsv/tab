@@ -49,6 +49,53 @@ def summen(db: sqlite3.Connection, gewerbe_id: int, jahr: int) -> dict:
     }
 
 
+def monate(db: sqlite3.Connection, gewerbe_id: int, jahr: int) -> list[dict]:
+    """Einnahmen und Ausgaben je Monat, immer 12 Einträge — gleiche Regeln wie `summen` (zusammen dieselbe Jahressumme)."""
+    werte = {
+        r["monat"]: r
+        for r in db.execute(
+            f"""
+            SELECT CAST(substr(b.datum,6,2) AS INTEGER) AS monat,
+                   SUM(CASE WHEN k.typ='einnahme' THEN p.betrag_cent ELSE 0 END) AS einnahmen,
+                   SUM(CASE WHEN k.typ='ausgabe'  THEN {BETRIEBLICH_SQL} ELSE 0 END) AS ausgaben
+            FROM buchung_position p
+            JOIN buchung b ON b.id = p.buchung_id
+            JOIN kategorie k ON k.id = p.kategorie_id
+            WHERE b.gewerbe_id = ? AND substr(b.datum,1,4) = ?
+            GROUP BY monat
+            """,
+            (gewerbe_id, str(jahr)),
+        )
+    }
+    return [
+        {"monat": m, "einnahmen_cent": werte[m]["einnahmen"] if m in werte else 0,
+         "ausgaben_cent": werte[m]["ausgaben"] if m in werte else 0}
+        for m in range(1, 13)
+    ]
+
+
+def groesste_ausgaben(db: sqlite3.Connection, gewerbe_id: int, jahr: int, anzahl: int = 8) -> dict:
+    """Die größten Ausgaben-Kategorien (betrieblicher Teil wie in `summen`), alle weiteren als eine Summe."""
+    rows = db.execute(
+        f"""
+        SELECT k.name AS name, SUM({BETRIEBLICH_SQL}) AS cent
+        FROM buchung_position p
+        JOIN buchung b ON b.id = p.buchung_id
+        JOIN kategorie k ON k.id = p.kategorie_id
+        WHERE b.gewerbe_id = ? AND substr(b.datum,1,4) = ? AND k.typ = 'ausgabe'
+        GROUP BY k.id HAVING cent > 0
+        ORDER BY cent DESC, k.name
+        """,
+        (gewerbe_id, str(jahr)),
+    ).fetchall()
+    rest = rows[anzahl:]
+    return {
+        "items": [{"name": r["name"], "summe_cent": r["cent"]} for r in rows[:anzahl]],
+        "weitere_anzahl": len(rest),
+        "weitere_cent": sum(r["cent"] for r in rest),
+    }
+
+
 def mit_ku_guard(werte: dict, vorjahr: dict | None = None) -> dict:
     """Ergänzt Grenzen und Warnungen nach §19 Abs. 1 UStG (Fassung ab 2025).
 

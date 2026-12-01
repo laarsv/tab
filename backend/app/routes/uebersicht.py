@@ -243,6 +243,8 @@ def uebersicht(
         "gewerbe_id": gewerbe_id,
         "jahr": jahr,
         "kennzahlen": {**kz.mit_ku_guard(aktuell, vorjahr), "vorjahr": vorjahr},
+        "monate": kz.monate(db, gewerbe_id, jahr),
+        "groesste_ausgaben": kz.groesste_ausgaben(db, gewerbe_id, jahr),
         "forderungen": forderungen,
         "aufgaben": _aufgaben(db, user, gewerbe_id, heute, forderungen),
         "letzte_buchungen": _letzte_buchungen(db, gewerbe_id),
