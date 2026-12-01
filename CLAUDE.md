@@ -437,9 +437,12 @@ der Mapping-Version des Jahres aufgelöst.
   steht im Fenster: die Daten gehen an den Anbieter des Assistenten. Mit dem offiziellen MCP-Python-SDK (v2.3) als echtem
   Client gegen einen lokalen Server geprüft; mit Claude Code selbst nicht. OAuth für Claude.ai/Desktop: siehe nächsten
   Punkt. Schreiben nur als Vorschlag: siehe übernächsten Punkt. Nicht gebaut: direkt schreibende Werkzeuge, SSE/Server-Push, Token-Ablauf, Scopes je Gewerbe.
-- **KI-Änderungsvorschläge (v31, `routes/vorschlaege.py`, Abschnitt „Vorschläge“ in `routes/mcp.py`, `pages/Uebersicht.jsx`):**
+- **KI-Änderungsvorschläge (v31, `routes/vorschlaege.py`, Abschnitt „Vorschläge“ in `routes/mcp.py`, `components/Vorschlaege.jsx`):**
   Ein Assistent **ändert nichts selbst** — er legt einen Vorschlag ab, der Inhaber übernimmt oder verwirft ihn auf der Übersicht
-  („Vorschläge von Claude“, Vorher/Nachher). **Stufe „Vorschläge machen“** je Zugangs-Token (`ki_token.vorschlaege`) bzw. OAuth-
+  („Vorschläge von Claude“). **Anzeige:** immer nur **ein** Vorschlag, bei mehreren Blättern „1 von 3“ (nie untereinander, Lars
+  2026-12-01); nach einer Entscheidung rückt der nächste nach, die Knöpfe sind kurz gesperrt (Doppelklick). `entwurf_neu` =
+  Rechnungsvorschau aus `rechnung` (`_rechnung_vorschau`, bei jedem Abruf aus dem Payload gerechnet, gleiche Vorgaben wie
+  `create_rechnung` — beide gemeinsam ändern; `steuer_fehler` sperrt „Entwurf anlegen“), Änderungen = alt → neu aus `anzeige`. **Stufe „Vorschläge machen“** je Zugangs-Token (`ki_token.vorschlaege`) bzw. OAuth-
   Zugriff (`oauth_grant.vorschlaege`, bei der Freigabe per Schalter, Standard **aus**), nachträglich umschaltbar
   (`PATCH /api/ki/tokens/{id}`, `/api/oauth/grants/{id}`, nur Inhaber); ohne Stufe stehen die drei Werkzeuge nicht einmal in
   `tools/list` und ein Aufruf liefert einen Werkzeugfehler. **Werkzeuge:** `abo_aenderung_vorschlagen` (Intervall, nächster Termin,

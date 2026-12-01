@@ -24,6 +24,7 @@ from pydantic import ValidationError
 from ..auth.deps import check_gewerbe, nur_inhaber
 from ..db import _connect, get_db
 from ..services import rechnung_summen
+from ..services.rechnungen import standard_zahlungsziel
 from . import abos, rechnungen
 
 router = APIRouter(prefix="/api/ki/vorschlaege", tags=["ki"])
@@ -238,8 +239,34 @@ def anlegen(owner_email: str, quelle: str, v: dict) -> int:
 
 # ── Inhaber: ansehen, übernehmen, verwerfen ─────────────────────────────────
 
-def _ausgabe(r: sqlite3.Row) -> dict:
+def _rechnung_vorschau(db: sqlite3.Connection, payload: dict) -> dict:
+    """Die Rechnung, wie „Übernehmen“ sie anlegt (entwurf_neu): gleiche Vorgaben für Zahlungsziel und Steuerhinweis wie
+    create_rechnung. Kommt bei jedem Abruf frisch aus dem Payload, gilt also auch für ältere offene Vorschläge."""
+    positionen = [{**p, "ust_bp": p.get("ust_bp") or 0} for p in payload["positionen"]]
+    hinweis, fehler = payload.get("steuerhinweis") or "ku19", None
+    try:
+        hinweis = rechnung_summen.pruefe_steuer(db, payload["gewerbe_id"], payload["datum"], hinweis, positionen)
+    except rechnung_summen.SteuerFehler as e:  # Übernehmen würde daran scheitern — vorher sagen
+        hinweis, fehler = None, str(e)
+    ziel = payload.get("zahlungsziel_tage")
+    s = rechnung_summen.summen(positionen)
     return {
+        **{k: (payload.get(k) or "").strip() or None for k in
+           ("empfaenger_name", "empfaenger_anschrift", "empfaenger_email", "leistungsdatum", "bestellnummer", "notiz")},
+        "datum": payload["datum"],
+        "zahlungsziel_tage": ziel if ziel is not None else standard_zahlungsziel(db, payload["gewerbe_id"]),
+        "steuerhinweis": hinweis,
+        "steuer_fehler": fehler,
+        "positionen": [{**p, "summe_cent": rechnung_summen.zeile_netto(p["menge"], p["einzelpreis_cent"])} for p in positionen],
+        "netto_cent": s["netto_cent"], "summe_cent": s["brutto_cent"], "ust_je_satz": s["je_satz"], "mit_ust": s["mit_ust"],
+    }
+
+
+def _ausgabe(db: sqlite3.Connection, r: sqlite3.Row) -> dict:
+    g = db.execute("SELECT name FROM gewerbe WHERE id = ?", (r["gewerbe_id"],)).fetchone()
+    return {
+        "gewerbe_name": g["name"] if g else None,
+        "rechnung": _rechnung_vorschau(db, json.loads(r["payload"])) if r["art"] == "entwurf_neu" else None,
         "id": r["id"], "art": r["art"], "titel": r["titel"], "begruendung": r["begruendung"], "anzeige": json.loads(r["anzeige"]),
         "quelle": r["quelle"], "status": r["status"], "fehler": r["fehler"], "ergebnis_id": r["ergebnis_id"],
         "gewerbe_id": r["gewerbe_id"], "created_at": r["created_at"], "entschieden_am": r["entschieden_am"],
@@ -249,7 +276,7 @@ def _ausgabe(r: sqlite3.Row) -> dict:
 @router.get("")
 def liste(alle: bool = False, user: dict = Depends(nur_inhaber), db: sqlite3.Connection = Depends(get_db)):
     sql = "SELECT * FROM ki_vorschlag WHERE owner_email = ?" + ("" if alle else " AND status = 'offen'") + " ORDER BY id DESC LIMIT 50"
-    return [_ausgabe(r) for r in db.execute(sql, (user["email"],))]
+    return [_ausgabe(db, r) for r in db.execute(sql, (user["email"],))]
 
 
 def _eigener(db: sqlite3.Connection, user: dict, vid: int) -> sqlite3.Row:
@@ -266,7 +293,7 @@ def verwerfen(vid: int, user: dict = Depends(nur_inhaber), db: sqlite3.Connectio
         raise HTTPException(409, "Dieser Vorschlag ist schon entschieden.")
     db.execute("UPDATE ki_vorschlag SET status = 'verworfen', entschieden_am = datetime('now') WHERE id = ?", (vid,))
     db.commit()
-    return _ausgabe(db.execute("SELECT * FROM ki_vorschlag WHERE id = ?", (vid,)).fetchone())
+    return _ausgabe(db, db.execute("SELECT * FROM ki_vorschlag WHERE id = ?", (vid,)).fetchone())
 
 
 @router.post("/{vid}/uebernehmen")
@@ -304,4 +331,4 @@ def uebernehmen(vid: int, user: dict = Depends(nur_inhaber), db: sqlite3.Connect
         raise
     db.execute("UPDATE ki_vorschlag SET status = 'uebernommen', ergebnis_id = ?, entschieden_am = datetime('now') WHERE id = ?", (ergebnis_id, vid))
     db.commit()
-    return _ausgabe(db.execute("SELECT * FROM ki_vorschlag WHERE id = ?", (vid,)).fetchone())
+    return _ausgabe(db, db.execute("SELECT * FROM ki_vorschlag WHERE id = ?", (vid,)).fetchone())

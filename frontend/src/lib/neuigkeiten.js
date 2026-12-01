@@ -6,6 +6,13 @@ import { api } from '../api/client.js';
 
 export const NEUIGKEITEN = [
   {
+    id: 54,
+    datum: '2026-12-01',
+    titel: 'Vorschläge von Claude als Rechnungsvorschau',
+    text: 'Schlägt Claude einen Rechnungsentwurf vor, siehst du ihn auf der Übersicht jetzt wie eine Rechnung: Empfänger, Betrag, Positionen, Summe und Steuerhinweis. Auch Gewerbe, Anschrift, E-Mail und Leistungsdatum stehen dabei, und eine fehlende Anschrift fällt gleich auf. Warten mehrere Vorschläge, blätterst du mit den Pfeilen durch. „Entwurf anlegen“ legt wie bisher nur den Entwurf an, verschickt wird nichts.',
+    link: { to: '/uebersicht', label: 'Zur Übersicht' },
+  },
+  {
     id: 53,
     datum: '2026-11-17',
     titel: 'Bewirtungsbeleg ohne Papier',
