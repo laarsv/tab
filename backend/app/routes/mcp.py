@@ -1,10 +1,10 @@
-"""KI-Assistenten (MCP, nur lesen) — Aufbau nach Haben, eigenständig umgesetzt.
+"""KI-Assistenten (MCP: lesen, auf Wunsch Vorschläge machen) — Aufbau nach Haben, eigenständig umgesetzt.
 
 Ein MCP-Server (Streamable HTTP, JSON-RPC 2.0) unter POST /api/mcp: Claude Code oder ein anderer Client fragt die
 Buchhaltung ab (Kennzahlen, Summenblatt, Buchungen, Rechnungen, Anlagen, Fristen, Übersicht). Anmeldung nur per
 Zugangs-Token (Authorization: Bearer …), das der Inhaber in den Einstellungen erzeugt; gespeichert ist nur der Hash.
 
-Nur lesen, dreifach abgesichert: (1) es gibt nur lesende Werkzeuge, (2) die Datenbankverbindung steht auf
+Nur lesen, dreifach abgesichert: (1) es gibt nur lesende Werkzeuge (Ausnahme: Vorschläge, siehe unten), (2) die Datenbankverbindung steht auf
 PRAGMA query_only — selbst ein Fehler im Code könnte nichts schreiben, (3) Tokens gelten nirgends sonst (kein Cookie, keine
 andere Route akzeptiert sie), und Cookies gelten hier nicht. Die Mandantenprüfung läuft wie überall über check_gewerbe.
 """
@@ -41,10 +41,22 @@ ANFRAGEN_PRO_MINUTE = 120
 TOKEN_PREFIX = "tabmcp_"
 
 ANWEISUNG = (
-    "Lesender Zugang zur Buchhaltung (vrwb_tab, Einnahmen-Überschuss-Rechnung; je Gewerbe und Jahr Kleinunternehmer § 19 UStG "
+    "Zugang zur Buchhaltung (vrwb_tab, Einnahmen-Überschuss-Rechnung; je Gewerbe und Jahr Kleinunternehmer § 19 UStG "
     "oder Regelbesteuerung — siehe gewerbe_liste.besteuerung_wechsel und kennzahlen.besteuerung). "
     "Beträge sind ganze Cent (…_cent), Brutto = Netto. Beginne mit gewerbe_liste, dann kennzahlen oder uebersicht. "
-    "Kein Steuerrat — Zahlen nennen, nicht rechtlich bewerten. Es gibt keine schreibenden Werkzeuge."
+    "Kein Steuerrat — Zahlen nennen, nicht rechtlich bewerten. "
+)
+# Der Schluss hängt am Schalter „Vorschläge machen“ dieses Zugangs — er muss zur Werkzeugliste passen (_tools_liste).
+ANWEISUNG_NUR_LESEN = (
+    "Dieser Zugang darf nur lesen, es gibt keine schreibenden Werkzeuge. Soll etwas vorgeschlagen werden (z. B. ein "
+    "Rechnungsentwurf): Der Inhaber kann in Tab unter Einstellungen > KI-Assistenten „Vorschläge erlauben“ wählen und "
+    "danach einen neuen Chat beginnen."
+)
+ANWEISUNG_VORSCHLAEGE = (
+    "Du darfst lesen und Vorschläge machen: rechnungsentwurf_vorschlagen (neuer Rechnungsentwurf), "
+    "rechnungsentwurf_aenderung_vorschlagen (bestehender Entwurf) und abo_aenderung_vorschlagen (wiederkehrende Rechnung). "
+    "Ein Vorschlag ändert und versendet nichts: Der Inhaber übernimmt oder verwirft ihn in Tab auf der Übersicht. "
+    "Alles andere (buchen, löschen, versenden) geht hier nicht."
 )
 
 
@@ -403,8 +415,8 @@ def _nachricht(db: sqlite3.Connection, user: dict, m) -> dict | None:
         return _antwort(id_, {
             "protocolVersion": wunsch if wunsch in PROTOKOLL_VERSIONEN else PROTOKOLL_VERSIONEN[0],
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": "vrwb-tab", "title": "vrwb_tab Buchhaltung (nur lesen)", "version": "1.0.0"},
-            "instructions": ANWEISUNG,
+            "serverInfo": {"name": "vrwb-tab", "title": "vrwb_tab Buchhaltung" + ("" if user.get("vorschlaege") else " (nur lesen)"), "version": "1.0.0"},
+            "instructions": ANWEISUNG + (ANWEISUNG_VORSCHLAEGE if user.get("vorschlaege") else ANWEISUNG_NUR_LESEN),
         })
     if methode == "ping":
         return _antwort(id_, {})

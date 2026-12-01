@@ -449,7 +449,8 @@ der Mapping-Version des Jahres aufgelöst.
   `create_rechnung` — beide gemeinsam ändern; `steuer_fehler` sperrt „Entwurf anlegen“), Änderungen = alt → neu aus `anzeige`. **Stufe „Vorschläge machen“** je Zugangs-Token (`ki_token.vorschlaege`) bzw. OAuth-
   Zugriff (`oauth_grant.vorschlaege`, bei der Freigabe per Schalter, Standard **aus**), nachträglich umschaltbar
   (`PATCH /api/ki/tokens/{id}`, `/api/oauth/grants/{id}`, nur Inhaber); ohne Stufe stehen die drei Werkzeuge nicht einmal in
-  `tools/list` und ein Aufruf liefert einen Werkzeugfehler. **Werkzeuge:** `abo_aenderung_vorschlagen` (Intervall, nächster Termin,
+  `tools/list` und ein Aufruf liefert einen Werkzeugfehler; auch die `instructions` beim Verbinden hängen am Schalter (neues
+  Vorschlags-Werkzeug dort ergänzen; Clients laden beides oft erst im neuen Chat neu). **Werkzeuge:** `abo_aenderung_vorschlagen` (Intervall, nächster Termin,
   pausieren, Positionen), `rechnungsentwurf_vorschlagen`, `rechnungsentwurf_aenderung_vorschlagen` (nur Status `entwurf`). Bewusst
   **nicht**: Buchen, Löschen, Versenden/Mahnen, Status, Zahlungen, Jahresabschluss, Änderung versendeter Rechnungen. **Prüfung wie in
   der Oberfläche:** dieselben Pydantic-Modelle (`AboPatch`, `RechnungIn`, `RechnungPatch`) und `check_gewerbe`; kein Effekt
