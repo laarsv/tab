@@ -232,6 +232,10 @@ der Mapping-Version des Jahres aufgelöst.
   ohne Automatik). Steuerberatung liest `/api/bilanz*`, MCP-Werkzeug `bilanz`. Menüpunkt „Bilanz“ nur in Bilanz-Jahren. Nicht gebaut:
   E-Bilanz/XBRL, Inventur/Warenbestand, § 7g/Rücklagen, latente Steuern, Anhang, automatische Auflösung von Rückstellungen, Rückwechsel
   mit Übergangsverlust, Kontostände aus Auszügen als Prüfung, Kennzahlen/Übersicht nach Soll-Prinzip (bleiben Zahlungsfluss).
+- **Jahresauswahl (`GET /api/meta/jahre`, seit 2026-12-01):** Jahre mit EÜR-Zeilen (`euer_jahr`) + laufendes Jahr + jedes Jahr mit
+  eigenen Buchungen, Rechnungen oder Angeboten (Steuerberatung: ohne Entwürfe und Angebote). `mapping: false` = keine EÜR-Zeilen, der
+  Export bleibt 400; `vorlaeufig` dann nur fürs laufende und künftige Jahre. **Nie `euer_jahr`-Zeilen ohne echtes Mapping anlegen**,
+  nur damit ein Jahr wählbar wird (vorher war der Entwurf 01/2027 dadurch unerreichbar).
 - **PDF:** kein Server-PDF, sondern Druck-Ansicht (`window.print()` + `@media print` /
   `.print-area` in `index.css`) auf der Export-Seite.
 - **Export-Downloads:** Summenblatt/Journal-CSV, **Jahres-Archiv** `/api/export/belege.zip`

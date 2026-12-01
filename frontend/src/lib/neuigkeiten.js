@@ -6,6 +6,13 @@ import { api } from '../api/client.js';
 
 export const NEUIGKEITEN = [
   {
+    id: 55,
+    datum: '2026-12-01',
+    titel: 'Alle deine Jahre zur Auswahl',
+    text: 'In der Jahresauswahl stehen jetzt immer das laufende Jahr und jedes Jahr, in dem du Buchungen, Rechnungen oder Angebote hast. So findest du auch einen Rechnungsentwurf fürs nächste Jahr. Fehlen für ein Jahr noch die EÜR-Zeilen, kannst du es trotzdem auswählen, nur der EÜR-Export geht dann noch nicht.',
+    link: { to: '/rechnungen', label: 'Zu den Rechnungen' },
+  },
+  {
     id: 54,
     datum: '2026-12-01',
     titel: 'Vorschläge von Claude als Rechnungsvorschau',

@@ -106,6 +106,8 @@ export default function Layout() {
 
   // Seitenleiste: offene Jahres-Check-Themen + Beleg-Eingang für Gewerbe + Jahr.
   const loadBadges = useCallback(async (gid, j) => {
+    // Die Jahre hängen an den Daten: eine Rechnung fürs nächste Jahr macht es sofort wählbar.
+    api.get('/api/meta/jahre').then((r) => setJahre(r.data)).catch(() => {});
     if (!gid) {
       setCheckOffen(0);
       setMahnOffen(0);
