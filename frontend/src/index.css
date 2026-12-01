@@ -50,6 +50,13 @@
            sm:py-1.5 sm:text-sm
            focus:border-royal focus:ring-2 focus:ring-royal/30 outline-none;
   }
+  /* Chrome/Safari geben den Teilen eines Datumsfelds eigenen Innenabstand: es wäre 2px höher als die Felder daneben. */
+  .input::-webkit-datetime-edit,
+  .input::-webkit-datetime-edit-fields-wrapper,
+  .input::-webkit-datetime-edit-text,
+  .input::-webkit-datetime-edit-day-field,
+  .input::-webkit-datetime-edit-month-field,
+  .input::-webkit-datetime-edit-year-field { padding-top: 0; padding-bottom: 0; }
   /* Formular-Dichte v2 */
   .field-label { @apply block text-xs font-medium text-ink/60 mb-0.5; }
   .eyebrow     { @apply text-[11px] font-bold tracking-tagline text-royal uppercase; }

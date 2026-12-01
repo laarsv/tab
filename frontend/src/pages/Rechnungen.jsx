@@ -1127,7 +1127,7 @@ function RechnungModal({
             />
           </label>
           <label className="block">
-            <span className="field-label">Leistungsdatum/-zeitraum (optional)</span>
+            <span className="field-label">Leistungsdatum/-zeitraum</span>
             <input
               className="input"
               value={form.leistungsdatum}
@@ -1162,7 +1162,7 @@ function RechnungModal({
             />
           </label>
           <label className="block">
-            <span className="field-label">… bei Zahlung binnen (Tage)</span>
+            <span className="field-label">Skonto-Frist (Tage)</span>
             <input
               className="input"
               inputMode="numeric"
@@ -1172,13 +1172,21 @@ function RechnungModal({
               aria-invalid={Boolean(skontoFehler)}
             />
           </label>
-          <p className="col-span-2 text-xs text-ink/60 sm:col-span-1 sm:pt-5">
-            {skontoFehler
-              ? skontoFehler
-              : skontoLeer
-                ? 'Kein Skonto.'
-                : `bis ${formatDateDE(addDays(form.datum, skontoT))}: ${formatEuro(skontoBetrag)} Abzug`}
-          </p>
+          <label className="order-last col-span-2 block sm:order-none sm:col-span-1">
+            <span className="field-label">Ihre Bestellnummer (optional)</span>
+            <input
+              className="input"
+              value={form.bestellnummer}
+              maxLength={80}
+              onChange={(e) => setForm({ ...form, bestellnummer: e.target.value })}
+              placeholder="auch in E-Rechnung"
+            />
+          </label>
+          {(skontoFehler || !skontoLeer) && (
+            <p className="col-span-full -mt-1 text-xs text-ink/60">
+              {skontoFehler || `Skonto bis ${formatDateDE(addDays(form.datum, skontoT))}: ${formatEuro(skontoBetrag)} Abzug`}
+            </p>
+          )}
         </div>
         {jahrMismatch && !isEdit && (
           <Hinweis ton="warn" className="!py-2 text-xs">
@@ -1204,17 +1212,6 @@ function RechnungModal({
             options={steuerhinweisOptionen(regel)}
           />
         </div>
-
-        <label className="block sm:max-w-xs">
-          <span className="field-label">Ihre Bestellnummer (optional)</span>
-          <input
-            className="input"
-            value={form.bestellnummer}
-            maxLength={80}
-            onChange={(e) => setForm({ ...form, bestellnummer: e.target.value })}
-            placeholder="steht auch in der E-Rechnung"
-          />
-        </label>
 
         <div className="block">
           <div className="flex items-center justify-between gap-3">
