@@ -27,6 +27,7 @@ from ..auth.deps import nur_inhaber
 from ..config import settings
 from ..db import _connect, get_db
 from . import oauth
+from ..services import lexware_api
 from ..services.mahnwesen import effektive_faelligkeit
 from . import vorschlaege
 from . import abos, afa, belege, bilanz, buchungen, export, fristen, gewerbe, kategorien, meta, rechnungen, uebersicht, umsatzsteuer
@@ -47,6 +48,10 @@ ANWEISUNG = (
     "Kein Steuerrat — Zahlen nennen, nicht rechtlich bewerten. Es gibt keine schreibenden Werkzeuge."
 )
 
+ANWEISUNG_LEXWARE = (
+    " Zusätzlich liest du Lexware Office (Werkzeuge lexware_…, nur lesen): bis 31.12.2026 die führende Buchhaltung, danach das Archiv "
+    "2020–2026. Belegnummern immer aus Lexware übernehmen. Lexware-Beträge sind Euro, nicht Cent."
+)
 
 # ── Tokens verwalten (Inhaber, angemeldet) ──────────────────────────────────
 
@@ -330,16 +335,82 @@ WERKZEUGE += [
               "leistungsdatum": {"type": "string"}, "positionen": _POS, "begruendung": _BEGR}, ["rechnung_id"]),
      _als_vorschlag(vorschlaege.vorschlag_entwurf_aendern)),
 ]
+
+# ── Lexware Office (nur lesen, nur mit LEXWARE_API_KEY, nur für die Inhaber aus LEXWARE_EMAILS) ──────────────────────
+# Lexware ist bis 31.12.2026 führend, danach das Archiv 2020–2026. Der Client (services/lexware_api.py) kann nur GET auf
+# freigegebene Pfade; der Schlüssel bleibt auf dem Server. Beträge kommen hier in Euro (wie bei Lexware), nicht in Cent.
+
+def _lexware(fn):
+    def handler(db, user, a):
+        if not lexware_api.berechtigt(user["email"]):
+            raise WerkzeugFehler("Lexware ist für diesen Zugang nicht eingerichtet.")
+        try:
+            return fn(a)
+        except lexware_api.LexwareFehler as e:
+            raise WerkzeugFehler(f"Lexware: {e}")
+    return handler
+
+
+def _arten(a) -> list[str] | None:
+    v = a.get("arten")
+    if v is None:
+        return None
+    if isinstance(v, str):
+        v = v.split(",")
+    if not isinstance(v, list):
+        raise WerkzeugFehler("„arten“ muss eine Liste sein.")
+    return [str(x) for x in v]
+
+
+_LX_ID = {"type": "string", "description": "Lexware-ID des Belegs (UUID aus lexware_belege_suchen)"}
+_LX_ART = {"type": "string", "enum": list(lexware_api.BELEGARTEN), "description": "Belegart aus lexware_belege_suchen (Feld art) — beschleunigt die Abfrage"}
+
+LEXWARE = {"lexware_belege_suchen", "lexware_beleg", "lexware_beleg_text", "lexware_zahlungen"}
+WERKZEUGE += [
+    ("lexware_belege_suchen",
+     "Sucht Belege in Lexware Office (bis Ende 2026 die führende Buchhaltung, danach Archiv 2020–2026): Ausgangsrechnungen, Gutschriften, "
+     "erfasste Eingangs- und Ausgangsbelege. Filter: Belegart(en), Status, Belegdatum von/bis, Kontaktname, Belegnummer (z. B. RE0068). "
+     "Neueste zuerst, Beträge in EURO (nicht Cent). Liefert die Lexware-ID für lexware_beleg, lexware_beleg_text und lexware_zahlungen. "
+     "Die Belegnummern aus Lexware sind maßgeblich.",
+     _schema({"arten": {"type": "array", "items": {"type": "string", "enum": list(lexware_api.BELEGARTEN)},
+                        "description": "Standard: Rechnungen, Gutschriften, Abschlagsrechnungen und alle erfassten Ein-/Ausgangsbelege"},
+              "status": {"type": "string", "enum": sorted(lexware_api.STATUS), "description": "Standard any"},
+              "von": {"type": "string", "description": "Belegdatum ab JJJJ-MM-TT"}, "bis": {"type": "string", "description": "Belegdatum bis JJJJ-MM-TT"},
+              "kontakt": {"type": "string", "description": "Name des Kontakts (Kunde/Lieferant)"},
+              "nummer": {"type": "string", "description": "Belegnummer, exakt"},
+              "seite": {"type": "integer", "description": "Seite ab 0"}, "anzahl": {"type": "integer", "description": "je Seite, Standard 50, max. 250"}},
+             []),
+     _lexware(lambda a: lexware_api.belege_suchen(_arten(a), a.get("status"), a.get("von"), a.get("bis"), a.get("kontakt"), a.get("nummer"),
+                                                  _int(a, "seite", False, 0), _int(a, "anzahl", False, 50)))),
+    ("lexware_beleg",
+     "Ein Lexware-Beleg mit allen Angaben: bei Rechnungen/Gutschriften Empfänger, Positionen (Menge, Preis, Steuersatz), Summen, Leistungsdatum, "
+     "Steuer- und Zahlungshinweis; bei erfassten Belegen die Buchungspositionen mit Lexware-Kategorie. Beträge in Euro.",
+     _schema({"id": _LX_ID, "art": _LX_ART}, ["id"]),
+     _lexware(lambda a: lexware_api.beleg(a.get("id"), a.get("art")))),
+    ("lexware_beleg_text",
+     "Liest den Text der Datei(en) eines Lexware-Belegs (PDF-Textebene, bei Scans und Fotos per Texterkennung) — z. B. um eine Eingangsrechnung "
+     "inhaltlich zu prüfen. Liefert nur Text, keine Datei. Kann bei Fotos einige Sekunden dauern.",
+     _schema({"id": _LX_ID, "art": _LX_ART}, ["id"]),
+     _lexware(lambda a: lexware_api.beleg_text(a.get("id"), a.get("art")))),
+    ("lexware_zahlungen",
+     "Zahlungsstand eines Lexware-Belegs: offener Betrag, Status, Zahlungen mit Datum und Betrag (Euro).",
+     _schema({"id": _LX_ID}, ["id"]),
+     _lexware(lambda a: lexware_api.zahlungen(a.get("id")))),
+]
+
 _NACH_NAME = {n: (b, h) for n, b, _s, h in WERKZEUGE}
 
 
 def _tools_liste(user: dict) -> list[dict]:
     lesen = {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False}
     vorschlag = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}
+    extern = {**lesen, "openWorldHint": True}
+    lexware = lexware_api.berechtigt(user["email"])
     return [
-        {"name": n, "description": beschr, "inputSchema": s, "annotations": vorschlag if n in SCHREIBEND else lesen}
+        {"name": n, "description": beschr, "inputSchema": s,
+         "annotations": vorschlag if n in SCHREIBEND else extern if n in LEXWARE else lesen}
         for n, beschr, s, _h in WERKZEUGE
-        if n not in SCHREIBEND or user.get("vorschlaege")
+        if (n not in SCHREIBEND or user.get("vorschlaege")) and (n not in LEXWARE or lexware)
     ]
 
 
@@ -404,7 +475,7 @@ def _nachricht(db: sqlite3.Connection, user: dict, m) -> dict | None:
             "protocolVersion": wunsch if wunsch in PROTOKOLL_VERSIONEN else PROTOKOLL_VERSIONEN[0],
             "capabilities": {"tools": {"listChanged": False}},
             "serverInfo": {"name": "vrwb-tab", "title": "vrwb_tab Buchhaltung (nur lesen)", "version": "1.0.0"},
-            "instructions": ANWEISUNG,
+            "instructions": ANWEISUNG + (ANWEISUNG_LEXWARE if lexware_api.berechtigt(user["email"]) else ""),
         })
     if methode == "ping":
         return _antwort(id_, {})

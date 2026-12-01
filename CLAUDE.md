@@ -433,7 +433,7 @@ der Mapping-Version des Jahres aufgelöst.
   sich), und `ist_admin()` ist für Rolle `assistent` False. Die Werkzeuge rufen die vorhandenen Route-Funktionen direkt
   auf, also gilt `check_gewerbe` (fremdes Gewerbe → Werkzeugfehler „nicht gefunden“); Antworten werden bei 60.000
   Zeichen gekürzt (mit Hinweis), Buchungen mit `limit` (max. 200). **Neues Werkzeug** = Eintrag in `WERKZEUGE` + Handler,
-  der nur liest. Nicht enthalten: Belegdateien, Mail-Zugang, Einstellungen, Bank-Umsätze, Kontakte. Datenschutz-Hinweis
+  der nur liest. Nicht enthalten: Belegdateien, Mail-Zugang, Einstellungen, Bank-Umsätze, Kontakte. Lexware: siehe „Lexware lesen über MCP“. Datenschutz-Hinweis
   steht im Fenster: die Daten gehen an den Anbieter des Assistenten. Mit dem offiziellen MCP-Python-SDK (v2.3) als echtem
   Client gegen einen lokalen Server geprüft; mit Claude Code selbst nicht. OAuth für Claude.ai/Desktop: siehe nächsten
   Punkt. Schreiben nur als Vorschlag: siehe übernächsten Punkt. Nicht gebaut: direkt schreibende Werkzeuge, SSE/Server-Push, Token-Ablauf, Scopes je Gewerbe.
@@ -474,6 +474,17 @@ der Mapping-Version des Jahres aufgelöst.
   `OAuthClientProvider`) als echtem Client den ganzen Fluss durchgespielt; mit Claude.ai selbst nicht. Nicht gebaut:
   Client-ID-Metadata-Dokumente, Client-Secrets/vertrauliche Clients, Scopes über „tab:lesen“, Token-Introspection/-Revocation-
   Endpunkt (Widerruf nur über die Oberfläche), CORS für den MCP-Endpunkt selbst (nur Metadaten/Register/Token).
+- **Lexware lesen über MCP (`services/lexware_api.py`, Abschnitt „Lexware“ in `routes/mcp.py`, 2026-12-01):** vier Werkzeuge
+  `lexware_belege_suchen` (voucherlist: Art, Status, Datum, Kontakt, Belegnummer), `lexware_beleg` (Rechnung/Gutschrift mit Positionen
+  bzw. erfasster Beleg mit Lexware-Kategorie und Kontaktname), `lexware_beleg_text` (Datei über `/v1/files`, PDF-Textebene, sonst OCR
+  über `beleg_extract`, max. 30.000 Zeichen) und `lexware_zahlungen` (`/v1/payments`). Beträge in **Euro** wie bei Lexware.
+  **Schlüssel nur in der .env** (`LEXWARE_API_KEY`), geht nie an den Assistenten; ohne ihn fehlen die Werkzeuge in `tools/list`.
+  Der Schlüssel gehört zu einem Lexware-Konto → nur Inhaber aus `LEXWARE_EMAILS` (leer = `ALLOWED_EMAILS`) sehen sie
+  (`lexware_api.berechtigt`). Der Schlüssel hat in Lexware Schreibrechte, der Client kann trotzdem **nur GET auf die Pfade in
+  `_ERLAUBT`** (neuer Endpunkt = dort eintragen, nie eine andere Methode). Bremse 2 Anfragen/s (Lexware-Limit), 429 → warten und
+  wiederholen. Die Steuerberatung erreicht `/api/mcp` nicht (nur Tokens). Lexware ist bis 31.12.2026 führend, danach Archiv 2020–2026.
+  Gegen das echte Lexware-Konto geprüft (Rechnung, Eingangsbeleg, Zahlungen, PDF-Text); OCR von Fotos nur auf dem Server (Tesseract).
+  Nicht gebaut: Kontakte/Artikel als eigene Werkzeuge, Belegdateien als Datei, Schreiben in Lexware.
 - **Rechnungs-Abos (`routes/abos.py`, `services/abo.py`, Tabelle `rechnung_abo`):**
   wiederkehrende Rechnungen (monatlich/vierteljährlich/jährlich). Scheduler = asyncio-Task
   im `lifespan` (Start + alle 6 h): fällige Abos → echte Rechnung via
