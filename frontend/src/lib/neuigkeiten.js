@@ -6,6 +6,12 @@ import { api } from '../api/client.js';
 
 export const NEUIGKEITEN = [
   {
+    id: 54,
+    datum: '2026-12-01',
+    titel: 'KI-Assistent liest auch Lexware',
+    text: 'Ist auf dem Server ein Lexware-Zugang eingerichtet, kann dein KI-Assistent (z. B. Claude) über Tab jetzt auch in Lexware Office nachsehen: Belege suchen, Rechnungen mit Positionen, Zahlungsstand und den Text der Beleg-PDFs. Nur lesen, in Lexware ändert sich nichts. Der Lexware-Schlüssel bleibt auf dem Server und geht nie an den Assistenten. Gilt für jeden verbundenen Assistenten, auch in der Claude-App am Handy.',
+  },
+  {
     id: 53,
     datum: '2026-11-17',
     titel: 'Bewirtungsbeleg ohne Papier',

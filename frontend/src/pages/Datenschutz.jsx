@@ -7,7 +7,7 @@ import Wordmark from '../components/Wordmark.jsx';
 // Name/Anschrift/E-Mail des Verantwortlichen kommen aus der .env (GET /api/rechtliches), weil das Repo öffentlich ist.
 // Ändert sich ein Datenfluss (neuer Dienst, neue Speicherung), diesen Text im selben Commit nachziehen und STAND anpassen.
 
-const STAND = '16.11.2026';
+const STAND = '01.12.2026';
 
 function Abschnitt({ nr, titel, children }) {
   return (
@@ -137,6 +137,12 @@ export default function Datenschutz() {
             <li>
               <strong>KI-Assistenten:</strong> Richtest du einen Zugang für einen KI-Assistenten ein (z. B. Claude), liest der
               Assistent die freigegebenen Daten und sie gehen an dessen Anbieter. Zugänge lassen sich jederzeit widerrufen.
+            </li>
+            <li>
+              <strong>Lexware Office:</strong> Hat der Betreiber dieser Installation einen Lexware-Zugang eingerichtet, kann ein
+              KI-Assistent des zugehörigen Kontos über Tab Belege, Zahlungsstand und Belegtexte aus Lexware Office (Lexware,
+              Freiburg) lesen. Tab fragt Lexware dafür nur lesend ab und speichert nichts davon; die Antworten
+              gehen an den Anbieter des Assistenten. Der Zugangsschlüssel bleibt auf dem Server.
             </li>
             <li>
               <strong>Steuerberatung:</strong> Lädst du deine Steuerberatung ein, kann sie deine Buchhaltung lesen, bis du den

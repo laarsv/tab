@@ -62,6 +62,14 @@ class Settings(BaseSettings):
     ENABLE_BANKING_KEY_FILE: str = "/app/data/enablebanking.pem"
     ENABLE_BANKING_URL: str = "https://api.enablebanking.com"
 
+    # ── Lexware Office (nur lesen, für die KI-Werkzeuge am MCP-Endpunkt) ─────
+    # API-Schlüssel aus Lexware (Erweiterungen → Public API). Ohne ihn gibt es keine Lexware-Werkzeuge. Der Schlüssel geht nie an
+    # einen Assistenten. Er gehört zu EINEM Lexware-Konto: nur diese Tab-Inhaber (Komma-getrennt) sehen die Werkzeuge,
+    # leer = die Admins aus ALLOWED_EMAILS.
+    LEXWARE_API_KEY: str = ""
+    LEXWARE_EMAILS: str = ""
+    LEXWARE_API_URL: str = "https://api.lexware.io"
+
     # Wohin nach Login/Logout zurück (Frontend-Origin).
     FRONTEND_URL: str = "https://tab.vrwb.de"
 
